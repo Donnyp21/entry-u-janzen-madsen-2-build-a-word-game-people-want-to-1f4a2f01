@@ -21,6 +21,17 @@ export const EXTRA_WORDS = [
 // Fast lookup set built once.
 export const WORD_SET = new Set([...WORDS, ...EXTRA_WORDS]);
 
+// Plural coverage: a curated list cannot hold every regular plural, and
+// players kept typing correct ones the list missed (CATS when only CAT
+// was listed). Generate the regular forms — CAT->CATS, BOX->BOXES,
+// PUPPY->PUPPIES — from a snapshot of the curated words, so isWord and
+// the board scans accept them. Irregular plurals are already listed.
+for (const w of [...WORD_SET]) {
+  if (/(?:S|X|Z|CH|SH)$/.test(w)) WORD_SET.add(`${w}ES`);
+  else if (/[^AEIOU]Y$/.test(w)) WORD_SET.add(`${w.slice(0, -1)}IES`);
+  else WORD_SET.add(`${w}S`);
+}
+
 export function isWord(text) {
   return text.length >= 3 && WORD_SET.has(text);
 }

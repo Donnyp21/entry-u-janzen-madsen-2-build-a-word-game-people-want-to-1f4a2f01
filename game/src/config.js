@@ -6,9 +6,11 @@ export const COLS = 8;
 export const ROWS = 10;
 
 // Fall speed: milliseconds per row. Each level shaves STEP off, down to MIN.
-export const FALL_START_MS = 900;
-export const FALL_STEP_MS = 70;
-export const FALL_MIN_MS = 260;
+// Tuned gentle (Qwen verdict): a forgiving start and a shallow ramp give
+// players room to build deliberate crosswords instead of panic-stacking.
+export const FALL_START_MS = 1050;
+export const FALL_STEP_MS = 60;
+export const FALL_MIN_MS = 300;
 export const WORDS_PER_LEVEL = 5;
 
 // A word must be at least this long to clear.

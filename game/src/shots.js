@@ -3,10 +3,11 @@
 // built by placing real tiles, so the screenshots are honest renders.
 // One rule the staging obeys: a staged board never holds a complete word
 // that the game would already have cleared. Only the 'clear' shot shows
-// a word, GARDEN, and it is shown mid-clear (green flash + score popup).
+// words, and it is shown mid-clear (green flash + score popups).
 // ?shot=start  — title screen with the how-to panel.
 // ?shot=play   — mid-game: a half-built tower of word fragments.
-// ?shot=clear  — the money shot: GARDEN clearing across the bottom row.
+// ?shot=clear  — the money shot: a cross clear — TEA across and CAT down
+// share one A, and both clear at once with dual score popups.
 // ?shot=over   — game over with a score, a word log and a best word.
 
 import { PHASES, newGame, startGame } from './state.js';
@@ -59,34 +60,41 @@ export function setupShot(shot, seed) {
 
   if (shot === 'clear') {
     startGame(state);
-    // Bottom row spells GARDEN with the N just landed; fragments above
-    // it are one letter short of words, so nothing else could clear.
-    const bottom = ['G', 'A', 'R', 'D', 'E', 'N', 'S', null];
-    bottom.forEach((ch, c) => { if (ch) put(state, c, 9, ch); });
-    put(state, 0, 8, 'C'); put(state, 1, 8, 'A'); put(state, 3, 8, 'T');
-    put(state, 5, 8, 'E'); put(state, 7, 8, 'R');
-    put(state, 1, 7, 'O'); put(state, 2, 7, 'N'); put(state, 5, 7, 'I');
+    // The money shot is the game's twist, staged honestly: TEA runs
+    // across row 8 (cols 3-5) and CAT runs down column 5 (rows 7-9),
+    // crossing on the shared A at (5, 8). One landing letter completed
+    // both words, so both are caught mid-clear with a score popup each.
+    // Every other tile on the board is a fragment — checked by hand so
+    // no third word hides in any row or column.
+    put(state, 3, 8, 'T'); put(state, 4, 8, 'E'); put(state, 5, 8, 'A');
+    put(state, 5, 7, 'C'); put(state, 5, 9, 'T');
+    put(state, 1, 7, 'O'); put(state, 2, 7, 'N');
+    put(state, 0, 8, 'B'); put(state, 1, 8, 'I'); put(state, 7, 8, 'R');
+    put(state, 0, 9, 'S'); put(state, 1, 9, 'U'); put(state, 6, 9, 'N'); put(state, 7, 9, 'D');
     state.score = 520;
     state.level = 2;
     state.wordsCleared = 8;
     state.streak = 3;
     state.log = [
       { text: 'FISH', points: 120, chain: 1 },
-      { text: 'CAT', points: 50, chain: 1 },
       { text: 'SUN', points: 60, chain: 1 },
+      { text: 'DOG', points: 50, chain: 1 },
     ];
     state.bestWord = { text: 'FISH', points: 120 };
-    // Stage the clear: GARDEN flashes mid-clear with its score popup,
-    // and the next tile is already falling — the game goes on.
-    state.score += 260;
-    state.wordsCleared += 1;
-    state.log.unshift({ text: 'GARDEN', points: 260, chain: 1 });
-    state.bestWord = { text: 'GARDEN', points: 260 };
-    for (let c = 0; c < 6; c++) state.clears.push({ col: c, row: 9, until: now + 60000 });
-    state.floaters.push({ text: '+260 GARDEN', col: 2, row: 9, born: now - 300, life: 60000 });
+    // Stage the cross clear: both words flash together, each with its
+    // own popup floating off the shared letter, and the game goes on.
+    state.score += 50 + 30;
+    state.wordsCleared += 2;
+    state.log.unshift({ text: 'TEA', points: 30, chain: 2 });
+    state.log.unshift({ text: 'CAT', points: 50, chain: 1 });
+    for (const [c, r] of [[3, 8], [4, 8], [5, 8], [5, 7], [5, 9]]) {
+      state.clears.push({ col: c, row: r, until: now + 60000 });
+    }
+    state.floaters.push({ text: '+50 CAT', col: 5, row: 6, born: now - 300, life: 60000 });
+    state.floaters.push({ text: '+30 TEA', col: 2, row: 8, born: now - 300, life: 60000 });
     state.message = 'CHAIN x2!';
     state.messageUntil = now + 60000;
-    state.falling = { tile: makeTile('Y'), col: 3, row: 0, y: 0 };
+    state.falling = { tile: makeTile('E'), col: 2, row: 0, y: 0 };
     state.phase = PHASES.PLAYING;
     return state;
   }

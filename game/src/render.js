@@ -240,7 +240,7 @@ function drawTitle(ctx, state) {
   ctx.font = '17px system-ui, sans-serif';
   const rules = [
     'Letters fall one at a time. Steer each one with ← →, drop it with ↓ or Space.',
-    'Spell a word of 3+ letters ACROSS or DOWN and it clears for points.',
+    'Words clear ACROSS and DOWN — cross them on one shared letter and both score at once.',
     'Longer words pay more. Clear words back-to-back to build a x2–x5 streak.',
     '★ is a wildcard — it becomes any letter a word needs.',
     'Every 5 words the tower falls faster. If the stack tops out, game over.',
